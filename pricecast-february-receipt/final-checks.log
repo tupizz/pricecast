@@ -1,0 +1,179 @@
+Commit 959d60ab254eb025e899d24d728f8de1bc1dedda, branch february-receipt, base c414bbae3146dcc51f98815db831aaf3c2fa9e22
+macOS, Python 3.12.3, playwright 1.66.1, Chromium, WebKit and Firefox
+Working tree: 0 uncommitted files
+
+$ python tools/receipt_page.py && git status --short   (the committed page is the generated one)
+docs/february-receipt.html: 16 capitals, 0 with a published February price
+
+$ python -m unittest discover tests   (optional packages and Playwright installed)
+----------------------------------------------------------------------
+Ran 142 tests in 13.123s
+
+OK
+
+$ python -m unittest tests.test_receipt_page -v
+test_a_rise_below_the_forecast_or_outside_the_range_is_left_out ... ok
+test_the_chance_of_a_rise_is_a_point_when_it_falls_inside ... ok
+test_every_way_to_choose_a_city ... ok
+test_first_screen_says_forecast_and_loads_nothing_else ... ok
+test_ink_of_a_digit_follows_its_chance ... ok
+test_march_shows_the_first_price_and_never_fills_a_gap ... ok
+test_nothing_collides_in_any_city ... ok
+Florianopolis is forecast at 966.94 and may pass 1000. A 0 printed over the 9 adds dots to it. ... ok
+test_tearing_shows_one_possible_total_and_then_lets_go ... ok
+test_tearing_with_the_keyboard_is_spoken ... ok
+test_the_committed_page_shows_only_committed_february_prices ... ok
+test_the_numbers_are_there_without_scripts ... ok
+test_touch ... ok
+test_a_range_across_a_thousand_splits_the_first_digits ... ok
+test_a_range_inside_one_hundred_keeps_its_first_digit ... ok
+test_chance_outside_the_range_is_never_counted ... ok
+test_uneven_chance_is_followed ... ok
+test_files_that_disagree_stop_the_build ... ok
+test_march_opening_matches_the_hand_calculation ... ok
+An invented price, a hand edit or a forgotten rebuild all fail here. ... ok
+test_the_opening_before_march_matches_a_separate_count ... ok
+test_the_sentence_about_the_earlier_model_matches_its_files ... ok
+test_the_table_has_every_published_number ... ok
+test_a_missing_price_stays_missing ... ok
+test_a_misspelled_city_is_refused ... ok
+test_a_price_from_before_the_forecast_is_refused ... ok
+test_other_months_are_not_february ... ok
+test_the_first_publication_wins_in_any_order ... ok
+test_first_digits_match_the_hand_calculation ... ok
+test_food_lines_use_the_quantity_of_the_region ... ok
+test_no_potato_and_less_beef_is_true_of_the_marked_capitals_only ... ok
+test_what_the_page_says_about_the_first_digit_holds_in_every_city ... ok
+Ran 32 tests in 14.245s
+OK
+
+$ python3 -m unittest discover tests   (no optional packages)
+----------------------------------------------------------------------
+Ran 134 tests in 2.323s
+
+OK (skipped=19)
+
+$ python community.py BASE   (the organization check, pinned version from the workflow)
+Community checks passed.
+
+Second, separate count of every digit chance, exact fractions, from the CSV files
+96 forecasts. Largest difference in a digit's chance: 0.01 points in a total, 0.47 points in a food line
+hundreds: 0.444 to 0.796. Later digits: 0.062 to 0.115
+Without the forecast as the middle, the hundreds move by up to 0.087
+Forecast cheaper than November: 15 of 16. November inside the range: 16 of 16
+
+$ git merge-tree --write-tree HEAD pull/19/head (ac74bd2)
+6e3648359fe492129b36431c7cbcaff3f004f416
+exit 0
+$ git merge-tree --write-tree HEAD pull/20/head (e4ad6b1)
+e02480d6eae4ab26856ff68b55532fe76c9a4f48
+exit 0
+
+$ all open pull requests merged together with this branch in a throwaway clone, then the tests
+Auto-merging README.md
+Auto-merging README.md
+Ran 246 tests in 49.824s
+
+OK
+
+Side checks on commit 959d60a, in a throwaway clone
+
+Each commit alone: files that change when the page is rebuilt, and tests.test_receipt_page
+1ad9d6b 0 files, OK
+291fe7c 0 files, OK
+d0ca2e5 0 files, OK
+639b5ba 0 files, OK
+707e368 0 files, OK
+6550a29 0 files, OK
+04a062a 0 files, OK
+959d60a 0 files, OK
+
+March rehearsal: 16 invented first prices, each with an invented later revision
+- page not rebuilt:
+FAIL: test_the_committed_page_shows_only_committed_february_prices
+FAIL: test_the_committed_page_is_the_one_its_files_make
+Ran 32 tests in 8.830s
+FAILED
+- after python tools/receipt_page.py --images:
+docs/february-receipt.html: 16 capitals, 16 with a published February price
+Ran 32 tests in 8.236s
+OK
+ M assets/february-receipt-phone.png
+ M assets/february-receipt.png
+ M docs/february-receipt-prices.csv
+ M docs/february-receipt.html
+
+Deliberate faults, one at a time, page rebuilt each time, and the tests that fail
+- a revision replaces the first price: test_march_opening_matches_the_hand_calculation test_march_shows_the_first_price_and_never_fills_a_gap test_the_first_publication_wins_in_any_order
+- the 80% range is counted as 100%: test_a_rise_below_the_forecast_or_outside_the_range_is_left_out test_chance_outside_the_range_is_never_counted test_first_digits_match_the_hand_calculation test_ink_of_a_digit_follows_its_chance test_the_chance_of_a_rise_is_a_point_when_it_falls_inside test_what_the_page_says_about_the_first_digit_holds_in_every_city
+- ink follows the radius, not the area: test_ink_of_a_digit_follows_its_chance
+- a thumb on the edge tears the receipt: test_touch
+- a missing price is filled with the forecast: test_a_missing_price_stays_missing test_first_screen_says_forecast_and_loads_nothing_else test_march_opening_matches_the_hand_calculation test_march_shows_the_first_price_and_never_fills_a_gap test_the_committed_page_shows_only_committed_february_prices test_the_opening_before_march_matches_a_separate_count
+- the possible total stays after release: test_tearing_shows_one_possible_total_and_then_lets_go test_touch
+- two hundreds are printed over each other: test_printing_never_mixes_two_hundreds_and_ends_in_the_same_picture
+- a price above the range covers the text: test_nothing_collides_in_any_city
+- a tiny chance is printed as 0%: test_the_table_has_every_published_number
+- food lines ignore the quantity: test_food_lines_use_the_quantity_of_the_region
+- the published chance of a 5% rise is ignored: test_first_digits_match_the_hand_calculation test_the_chance_of_a_rise_is_a_point_when_it_falls_inside
+- a link to a capital is ignored: test_ink_of_a_digit_follows_its_chance test_printing_never_mixes_two_hundreds_and_ends_in_the_same_picture
+tree after restore: clean
+
+Every engine: script errors and collisions over 16 capitals in light and dark, then a link to a capital, reload, back button and Tab order
+[chromium]
+chromium 320 light errors [] collisions [] scrollW 320
+chromium 320 dark errors [] collisions [] scrollW 320
+chromium 390 light errors [] collisions [] scrollW 390
+chromium 390 dark errors [] collisions [] scrollW 390
+chromium 768 light errors [] collisions [] scrollW 768
+chromium 768 dark errors [] collisions [] scrollW 768
+chromium 1280 light errors [] collisions [] scrollW 1280
+chromium 1280 dark errors [] collisions [] scrollW 1280
+chromium 1600 light errors [] collisions [] scrollW 1600
+chromium 1600 dark errors [] collisions [] scrollW 1600
+deep Recife
+reload Recife
+ml#natal Natal
+back ml#natal Natal
+tab order ['capital', 'edge', 'Natal: forecast R$ 712.16', 'DIEESE', 'two', 'models', 'earlier model', 'baskets', 'foods in 15 capitals']
+errors []
+[webkit]
+webkit 320 light errors [] collisions [] scrollW 320
+webkit 320 dark errors [] collisions [] scrollW 320
+webkit 390 light errors [] collisions [] scrollW 390
+webkit 390 dark errors [] collisions [] scrollW 390
+webkit 768 light errors [] collisions [] scrollW 768
+webkit 768 dark errors [] collisions [] scrollW 768
+webkit 1280 light errors [] collisions [] scrollW 1280
+webkit 1280 dark errors [] collisions [] scrollW 1280
+webkit 1600 light errors [] collisions [] scrollW 1600
+webkit 1600 dark errors [] collisions [] scrollW 1600
+deep Recife
+reload Recife
+ml#natal Natal
+back ml#natal Natal
+tab order ['capital', 'edge', 'Natal: forecast R$ 712.16', 'All the numbers', "\n\nFebruary's receipt, bef", 'capital', 'edge', 'Natal: forecast R$ 712.16', 'All the numbers']
+errors []
+[firefox]
+firefox 320 light errors [] collisions [] scrollW 320
+firefox 320 dark errors [] collisions [] scrollW 320
+firefox 390 light errors [] collisions [] scrollW 390
+firefox 390 dark errors [] collisions [] scrollW 390
+firefox 768 light errors [] collisions [] scrollW 768
+firefox 768 dark errors [] collisions [] scrollW 768
+firefox 1280 light errors [] collisions [] scrollW 1280
+firefox 1280 dark errors [] collisions [] scrollW 1280
+firefox 1600 light errors [] collisions [] scrollW 1600
+firefox 1600 dark errors [] collisions [] scrollW 1600
+deep Recife
+reload Recife
+ml#natal Natal
+back ml#natal Natal
+tab order ['capital', 'edge', 'Natal: forecast R$ 712.16', 'DIEESE', 'two', 'models', 'earlier model', 'baskets', 'foods in 15 capitals']
+errors []
+
+Basket model run again from the public files (tools/dieese_forecast.py fetch, tools/basket_forecast.py), 215 simulated totals per capital
+São Paulo       forecast 1007.18, range  964.60 to 1084.27 (same as the file). Totals below the forecast: 46.0%. Same hundreds, inside the range: 0.493 (page 0.467)
+Goiânia         forecast  904.91, range  859.94 to  979.81 (same as the file). Totals below the forecast: 43.3%. Same hundreds, inside the range: 0.488 (page 0.444)
+Rio de Janeiro  forecast  977.20, range  930.90 to 1067.72 (same as the file). Totals below the forecast: 40.5%. Same hundreds, inside the range: 0.442 (page 0.499)
+
+DIEESE bulletin of 9 December 2026: 16 of 16 November totals match docs/whole-basket.md
