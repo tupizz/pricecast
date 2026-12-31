@@ -1,0 +1,247 @@
+Checks on the final commit, 31 December 2026, macOS, Python 3.12. Paths are relative to the repository.
+Commit fc1f2bf341696cf10ea31a9f8f14a3674ef499c2, branch war-to-plate, base 783e885cf0067f714661c052d6972b04bea076e1 (origin/main).
+
+=== 1. All tests, in a fresh clone of the commit
+$ python -m unittest discover -s tests
+Ran 329 tests in 245.422s
+OK
+exit 0
+
+=== 2. Community check, the version pinned in .github/workflows
+$ python community.py $(git merge-base origin/main HEAD)
+Community checks passed.
+exit 0
+
+=== 3. Frozen files
+$ sed -nE 's/^> ?//p' docs/war-to-plate-plan.md | shasum -a 256
+4faa1f1704175d05283ec82c370c726fc5948eeb7105862604d2b93ace2a91fd  -
+$ cat docs/experiments/war-to-plate/plano-final.sha256
+4faa1f1704175d05283ec82c370c726fc5948eeb7105862604d2b93ace2a91fd  plano-final.md
+frozen 2026-12-31T15:55:28Z
+$ shasum -a 256 docs/experiments/war-to-plate/dados/resultado-guerra.txt
+d54bb39ac1b94cd4e1cc9e5a2d0267a900d68cb0d55879aa7af5771db8955a74  docs/experiments/war-to-plate/dados/resultado-guerra.txt
+
+=== 4. Download everything again, repeat the test, the limits and the picture, in an empty clone
+$ python tools/war_to_plate.py fetch
+saved 2012-2019.json, 344,312 bytes
+saved 2020-2026-02.json, 274,456 bytes
+saved depois-de-2026-02.json, 56,653 bytes
+saved arroz.json, 671,285 bytes
+saved boi.json, 689,317 bytes
+saved cafe.json, 669,142 bytes
+saved cana.json, 678,902 bytes
+saved frango.json, 691,399 bytes
+saved leite.json, 684,562 bytes
+saved populacao.json, 3,527 bytes
+saved porco.json, 683,998 bytes
+saved soja.json, 677,951 bytes
+saved semanal-brasil-desde-2013.xlsx, 473,413 bytes
+saved semanal-estados-desde-2013.xlsx, 12,813,085 bytes
+saved 2025-12-30-PrecosMensalMunicipio.txt.gz, 492,348 bytes
+saved 2026-12-31-PrecosMensalMunicipio.txt, 3,666,692 bytes
+saved municipios.csv, 390,201 bytes
+saved ormuz-mensal.json, 9,240 bytes
+saved CMO-Historical-Data-Monthly.xlsx, 588,632 bytes
+saved ureia.json, 373,474 bytes
+saved ships.json, 44,743 bytes
+saved urea-2025-12.json, 12,768 bytes
+exit 0
+$ python tools/war_to_plate.py test
+--- 01_rotas.py
+origins 207 pairs 5589 pairs with no road 0
+salt national mean km 2300 {'RS': 4026, 'PR': 3298, 'SP': 2903, 'RJ': 2559, 'MG': 2353, 'ES': 1997, 'GO': 2401, 'DF': 2198, 'MS': 3239, 'BA': 1031, 'SE': 863, 'PE': 511, 'CE': 240, 'MA': 1116, 'PA': 1727, 'AC': 4419}
+rice national mean km 1730 {'RS': 320, 'PR': 925, 'SP': 1310, 'RJ': 1736, 'MG': 1874, 'ES': 2242, 'GO': 1928, 'DF': 1733, 'MS': 1301, 'BA': 3094, 'SE': 3231, 'PE': 3529, 'CE': 1940, 'MA': 1281, 'PA': 1223, 'AC': 1619}
+sugar crystal national mean km 1064 {'RS': 1268, 'PR': 629, 'SP': 428, 'RJ': 823, 'MG': 666, 'ES': 1029, 'GO': 349, 'DF': 533, 'MS': 214, 'BA': 1727, 'SE': 1792, 'PE': 1035, 'CE': 2386, 'MA': 2194, 'PA': 2204, 'AC': 2344}
+soy oil national mean km 1196 {'RS': 345, 'PR': 492, 'SP': 967, 'RJ': 1357, 'MG': 1062, 'ES': 1575, 'GO': 411, 'DF': 639, 'MS': 465, 'BA': 1759, 'SE': 1927, 'PE': 2214, 'CE': 1824, 'MA': 1402, 'PA': 1544, 'AC': 1360}
+UHT milk national mean km 712 {'RS': 324, 'PR': 432, 'SP': 718, 'RJ': 652, 'MG': 178, 'ES': 525, 'GO': 189, 'DF': 449, 'MS': 726, 'BA': 1055, 'SE': 894, 'PE': 586, 'CE': 459, 'MA': 1466, 'PA': 1493, 'AC': 1516}
+chicken whole national mean km 894 {'RS': 233, 'PR': 499, 'SP': 689, 'RJ': 992, 'MG': 650, 'ES': 642, 'GO': 496, 'DF': 682, 'MS': 452, 'BA': 1556, 'SE': 1613, 'PE': 870, 'CE': 837, 'MA': 1794, 'PA': 1412, 'AC': 1362}
+pork national mean km 934 {'RS': 335, 'PR': 463, 'SP': 818, 'RJ': 1209, 'MG': 709, 'ES': 1162, 'GO': 729, 'DF': 865, 'MS': 284, 'BA': 1554, 'SE': 1655, 'PE': 1367, 'CE': 499, 'MA': 914, 'PA': 1606, 'AC': 481}
+--- 02_tabelas.py
+diesel_brasil.csv 167 rows
+diesel_estados.csv 4509 rows
+states 27 | states with no diesel price, December 2025 to November 2026: []
+ipca_antes.csv 28712 rows
+depois_ipca.csv 1692 rows
+regions with all six months of the main test, by food: {'salt': 5, 'rice': 16, 'sugar refined': 11, 'sugar crystal': 14, 'soy oil': 16, 'UHT milk': 16, 'chicken whole': 16, 'chicken parts': 16, 'pork': 16, 'coffee': 16, 'beef topside': 16, 'beef chuck': 16, 'milk powder': 14}
+loja_antes.csv 470 rows
+depois_loja.csv 1846 rows
+Conab capitals by item, Dec Jan Feb | Apr May Jun | Sep Oct Nov: {'UHT milk': '27 27 27 | 27 27 27 | 27 27 27', 'chicken breast': '0 18 20 | 20 20 20 | 20 20 20', 'chicken legs': '0 7 7 | 7 7 7 | 7 7 7', 'chicken whole': '0 27 27 | 27 27 27 | 27 27 27', 'pork chop': '0 10 10 | 10 10 10 | 10 10 10', 'pork ribs': '0 9 9 | 9 9 9 | 9 9 9', 'rice': '27 27 27 | 27 27 27 | 27 27 27', 'salt': '0 1 1 | 27 27 27 | 27 27 27', 'soy oil': '27 27 27 | 27 27 27 | 27 27 27', 'sugar crystal': '22 22 22 | 22 22 22 | 22 22 22', 'sugar refined': '5 5 5 | 5 5 5 | 5 5 5'}
+salt from August 2025 to January-February 2026: x 1.024 | capitals 16
+salt           capitals 16 median   2.13 line 1.53 + +0.46 per 1,000 km, correlation +0.70
+rice           capitals 27 median   4.42 line 4.26 + +0.11 per 1,000 km, correlation +0.19
+sugar refined  capitals  5 median   4.46 median used
+sugar crystal  capitals 22 median   3.66 line 3.36 + +0.21 per 1,000 km, correlation +0.42
+soy oil        capitals 27 median   9.43 line 8.39 + +0.81 per 1,000 km, correlation +0.69
+UHT milk       capitals 27 median   5.83 line 5.21 + +0.82 per 1,000 km, correlation +0.62
+chicken whole  capitals 27 median  13.50 line 14.36 + -0.99 per 1,000 km, correlation -0.44
+chicken parts  capitals  7 median  13.79 median used
+pork           capitals 10 median  22.33 median used
+preco_base.csv 351 rows
+populacao.csv 27 rows
+numpy/_core/fromnumeric.py:4110: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+numpy/_core/_methods.py:136: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+
+--- teste.py
+34 of 34 files match the hashes of the plan
+
+MAIN TEST
+202512-202602 to 202604-202606 | diesel +1.15 | fuel, cents per kilo per 1,000 km: 30 t one way 1.9, 14 t one way 2.7, 14 t round trip 5.5
+  range -3.1 to +7.9 (centre +3.1, clustered error 2.1) | X, the upper limit to publish +7.9 | 15 of 152 past dates gave as much | rows 126
+  sign checks {'without salt': '+1.7', 'without both sugars': '+2.7', 'without rice': '+4.3', 'without soybean oil': '+3.0', 'salt by sea south of Bahia': '-0.6'} | one region out +0.8 to +3.7 | dear foods, lower limit -12.4 | national moves removed: centre +2.9 lower limit -3.2
+  failed: ['salt by sea south of Bahia', 'national moves removed']
+  weight by food {'rice': '31%', 'sugar crystal': '27%', 'salt': '26%', 'sugar refined': '7%', 'pork': '4%', 'chicken parts': '2%'}
+  weight by region {'SE': '16%', 'MS': '14%', 'MA': '11%', 'PE': '10%', 'BA': '8%', 'PA': '7%'}
+  ANSWER: WE CANNOT TELL
+
+SECOND TESTS (they cannot change the answer)
+later months, IBGE: 202512-202602 to 202609-202611 | diesel +1.15 | rows 126 | range -4.4 to +10.7 cents (centre +3.1) | X +10.7 | fuel: 14 t one way 2.7, round trip 5.5
+second survey, Conab: 202512-202602 to 202604-202606 | diesel +1.15 | rows 179 | range +1.6 to +16.4 cents (centre +9.0) | X +16.4 | fuel: 14 t one way 2.7, round trip 5.5
+all diesel moves, 2013 to November 2026: +0.0058 litres per kilo per 1,000 km, range -0.0073 to +0.0189 | before the war (seen when the plan was written) +0.0030 | truck, one way: 30 t 0.0167, 14 t 0.0238
+  second survey: one-sided p 0.033, after Holm 0.098
+  later months: one-sided p 0.196, after Holm 0.392
+  all diesel moves: one-sided p 0.232, after Holm 0.392
+
+HOW BIG (a description, not a test)
+  salt           R$  2.58 | mean haul  2300 km:  4.4 to 12.6 cents (high end 4.9% of the price) | longest AC 4419 km:  8.5 to 24.2 | shop price moved +7 cents (+2.6%)
+  rice           R$  4.45 | mean haul  1730 km:  3.3 to  9.5 cents (high end 2.1% of the price) | longest PE 3529 km:  6.8 to 19.3 | shop price moved +5 cents (+1.2%)
+  sugar refined  R$  4.47 | mean haul  1064 km:  2.0 to  5.8 cents (high end 1.3% of the price) | longest CE 2386 km:  4.6 to 13.0 | shop price moved -20 cents (-4.6%)
+  sugar crystal  R$  3.59 | mean haul  1064 km:  2.0 to  5.8 cents (high end 1.6% of the price) | longest CE 2386 km:  4.6 to 13.0 | shop price moved -19 cents (-5.3%)
+  soy oil        R$  9.36 | mean haul  1196 km:  2.3 to  6.5 cents (high end 0.7% of the price) | longest PE 2214 km:  4.2 to 12.1 | shop price moved -43 cents (-4.6%)
+  UHT milk       R$  5.79 | mean haul   712 km:  1.4 to  3.9 cents (high end 0.7% of the price) | longest AC 1516 km:  2.9 to  8.3 | shop price moved +100 cents (+17.3%)
+  chicken whole  R$ 13.47 | mean haul   894 km:  2.6 to  7.1 cents (high end 0.5% of the price) | longest MA 1794 km:  5.1 to 14.3 | shop price moved -24 cents (-1.8%)
+  chicken parts  R$ 13.79 | mean haul   894 km:  2.6 to  7.1 cents (high end 0.5% of the price) | longest MA 1794 km:  5.1 to 14.3 | shop price moved -40 cents (-2.9%)
+  pork           R$ 22.33 | mean haul   934 km:  2.7 to  7.4 cents (high end 0.3% of the price) | longest SE 1655 km:  4.8 to 13.2 | shop price moved -61 cents (-2.7%)
+saved prices/war-to-plate/Downloads/tokens4humanity/guerra-ao-prato/dados/resultado-guerra.txt ab716f8a430cb32f3532df79d4e9f6d2eb986eefbf0dbf2164372a636e89ebe1
+
+The same numbers as the official run.
+exit 0
+$ python tools/war_to_plate.py limits
+--- 01_rotas.py
+origins 207 pairs 5589 pairs with no road 0
+salt national mean km 2300 {'RS': 4026, 'PR': 3298, 'SP': 2903, 'RJ': 2559, 'MG': 2353, 'ES': 1997, 'GO': 2401, 'DF': 2198, 'MS': 3239, 'BA': 1031, 'SE': 863, 'PE': 511, 'CE': 240, 'MA': 1116, 'PA': 1727, 'AC': 4419}
+rice national mean km 1730 {'RS': 320, 'PR': 925, 'SP': 1310, 'RJ': 1736, 'MG': 1874, 'ES': 2242, 'GO': 1928, 'DF': 1733, 'MS': 1301, 'BA': 3094, 'SE': 3231, 'PE': 3529, 'CE': 1940, 'MA': 1281, 'PA': 1223, 'AC': 1619}
+sugar crystal national mean km 1064 {'RS': 1268, 'PR': 629, 'SP': 428, 'RJ': 823, 'MG': 666, 'ES': 1029, 'GO': 349, 'DF': 533, 'MS': 214, 'BA': 1727, 'SE': 1792, 'PE': 1035, 'CE': 2386, 'MA': 2194, 'PA': 2204, 'AC': 2344}
+soy oil national mean km 1196 {'RS': 345, 'PR': 492, 'SP': 967, 'RJ': 1357, 'MG': 1062, 'ES': 1575, 'GO': 411, 'DF': 639, 'MS': 465, 'BA': 1759, 'SE': 1927, 'PE': 2214, 'CE': 1824, 'MA': 1402, 'PA': 1544, 'AC': 1360}
+UHT milk national mean km 712 {'RS': 324, 'PR': 432, 'SP': 718, 'RJ': 652, 'MG': 178, 'ES': 525, 'GO': 189, 'DF': 449, 'MS': 726, 'BA': 1055, 'SE': 894, 'PE': 586, 'CE': 459, 'MA': 1466, 'PA': 1493, 'AC': 1516}
+chicken whole national mean km 894 {'RS': 233, 'PR': 499, 'SP': 689, 'RJ': 992, 'MG': 650, 'ES': 642, 'GO': 496, 'DF': 682, 'MS': 452, 'BA': 1556, 'SE': 1613, 'PE': 870, 'CE': 837, 'MA': 1794, 'PA': 1412, 'AC': 1362}
+pork national mean km 934 {'RS': 335, 'PR': 463, 'SP': 818, 'RJ': 1209, 'MG': 709, 'ES': 1162, 'GO': 729, 'DF': 865, 'MS': 284, 'BA': 1554, 'SE': 1655, 'PE': 1367, 'CE': 499, 'MA': 914, 'PA': 1606, 'AC': 481}
+--- 02_tabelas.py
+diesel_brasil.csv 167 rows
+diesel_estados.csv 4509 rows
+states 27 | states with no diesel price, December 2025 to November 2026: []
+ipca_antes.csv 28712 rows
+depois_ipca.csv 1692 rows
+regions with all six months of the main test, by food: {'salt': 5, 'rice': 16, 'sugar refined': 11, 'sugar crystal': 14, 'soy oil': 16, 'UHT milk': 16, 'chicken whole': 16, 'chicken parts': 16, 'pork': 16, 'coffee': 16, 'beef topside': 16, 'beef chuck': 16, 'milk powder': 14}
+loja_antes.csv 470 rows
+depois_loja.csv 1846 rows
+Conab capitals by item, Dec Jan Feb | Apr May Jun | Sep Oct Nov: {'UHT milk': '27 27 27 | 27 27 27 | 27 27 27', 'chicken breast': '0 18 20 | 20 20 20 | 20 20 20', 'chicken legs': '0 7 7 | 7 7 7 | 7 7 7', 'chicken whole': '0 27 27 | 27 27 27 | 27 27 27', 'pork chop': '0 10 10 | 10 10 10 | 10 10 10', 'pork ribs': '0 9 9 | 9 9 9 | 9 9 9', 'rice': '27 27 27 | 27 27 27 | 27 27 27', 'salt': '0 1 1 | 27 27 27 | 27 27 27', 'soy oil': '27 27 27 | 27 27 27 | 27 27 27', 'sugar crystal': '22 22 22 | 22 22 22 | 22 22 22', 'sugar refined': '5 5 5 | 5 5 5 | 5 5 5'}
+salt from August 2025 to January-February 2026: x 1.024 | capitals 16
+salt           capitals 16 median   2.13 line 1.53 + +0.46 per 1,000 km, correlation +0.70
+rice           capitals 27 median   4.42 line 4.26 + +0.11 per 1,000 km, correlation +0.19
+sugar refined  capitals  5 median   4.46 median used
+sugar crystal  capitals 22 median   3.66 line 3.36 + +0.21 per 1,000 km, correlation +0.42
+soy oil        capitals 27 median   9.43 line 8.39 + +0.81 per 1,000 km, correlation +0.69
+UHT milk       capitals 27 median   5.83 line 5.21 + +0.82 per 1,000 km, correlation +0.62
+chicken whole  capitals 27 median  13.50 line 14.36 + -0.99 per 1,000 km, correlation -0.44
+chicken parts  capitals  7 median  13.79 median used
+pork           capitals 10 median  22.33 median used
+preco_base.csv 351 rows
+populacao.csv 27 rows
+--- 03_desenho.py
+numpy/_core/fromnumeric.py:4110: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+numpy/_core/_methods.py:136: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+diesel, December-February to April-June 2026: Brazil +1.148 R$/l, states 0.66 to 1.61; to September-November +1.148
+by state {'AP': 0.66, 'AC': 0.67, 'AM': 0.85, 'MT': 0.88, 'RS': 0.9, 'ES': 0.91, 'RR': 0.94, 'RJ': 0.99, 'GO': 1.01, 'RO': 1.03, 'CE': 1.07, 'RN': 1.07, 'MG': 1.09, 'SC': 1.1, 'MS': 1.12, 'SP': 1.13, 'AL': 1.14, 'TO': 1.19, 'DF': 1.2, 'PB': 1.22, 'PR': 1.22, 'PE': 1.23, 'MA': 1.27, 'SE': 1.27, 'PA': 1.3, 'PI': 1.43, 'BA': 1.61}
+MAIN: spread in cents, all 152 dates 2.62, 116 quiet dates 2.57, 68 quiet since March 2017 2.95, 12 Februaries 2.34; mean of quiet dates +0.52; 95% of all dates are below 6.2
+the same without salt (stand-in for the second survey): spread in cents, all 152 dates 3.60, 116 quiet dates 3.36, 68 quiet since March 2017 3.84, 12 Februaries 2.77; mean of quiet dates +0.67; 95% of all dates are below 7.4
+the same without sugar: spread in cents, all 152 dates 2.69, 116 quiet dates 2.80, 68 quiet since March 2017 3.25, 12 Februaries 2.82; mean of quiet dates +0.43; 95% of all dates are below 5.7
+the same, salt by sea: spread in cents, all 152 dates 2.43, 116 quiet dates 2.26, 68 quiet since March 2017 2.55, 12 Februaries 1.49; mean of quiet dates +0.33; 95% of all dates are below 4.3
+LATER MONTHS: spread in cents, all 147 dates 3.49, 102 quiet dates 3.79, 54 quiet since March 2017 4.27, 12 Februaries 3.58; mean of quiet dates +0.85; 95% of all dates are below 7.4
+dear foods: spread in cents, all 152 dates 1.90, 116 quiet dates 1.62, 68 quiet since March 2017 1.79, 12 Februaries 1.83; mean of quiet dates +0.11; 95% of all dates are below 3.2
+neighbouring dates share months: correlation [0.86, 0.56, 0.21, 0.0, 0.0, 0.0] so 152 dates are worth about 36
+LEAK of national moves: -0.134 R$/kg per 1,000 km (error by year 0.050)
+EVERY REAL DIESEL MOVE BEFORE THE WAR, litres per kilo per 1,000 km (truck, one way: 30 t 0.0167, 14 t 0.0238)
+  4 months between the middles of the two windows: -0.0037, error by year 0.0079, spread with shifted diesel 0.0068, 5% one-sided range -0.0166 to +0.0092
+  6 months between the middles of the two windows: -0.0021, error by year 0.0097, spread with shifted diesel 0.0067, 5% one-sided range -0.0181 to +0.0139
+  9 months between the middles of the two windows: +0.0030, error by year 0.0079, spread with shifted diesel 0.0070, 5% one-sided range -0.0101 to +0.0161
+  12 months between the middles of the two windows: +0.0047, error by year 0.0078, spread with shifted diesel 0.0077, 5% one-sided range -0.0081 to +0.0175
+FROZEN, in cents: upper limit = estimate + 4.86 | lower limit = estimate - 6.16 | later months 7.02 7.38 | second survey 6.32 7.41
+
+ODDS OF EACH ANSWER: the whole rule with its checks, on the dates before the war, by size of an invented effect
+  all 152 dates               true  0.0: arrived 3% (of these, more than the fuel explains 0%) | dearer but a check failed 2% | far places cheaper 1% | cannot tell 44% | cannot tell, less than the round trip 49%
+  all 152 dates               true  1.4: arrived 5% (of these, more than the fuel explains 0%) | dearer but a check failed 1% | far places cheaper 0% | cannot tell 64% | cannot tell, less than the round trip 29%
+  all 152 dates               true  1.9: arrived 6% (of these, more than the fuel explains 0%) | dearer but a check failed 1% | far places cheaper 0% | cannot tell 73% | cannot tell, less than the round trip 20%
+  all 152 dates               true  2.7: arrived 6% (of these, more than the fuel explains 1%) | dearer but a check failed 1% | far places cheaper 0% | cannot tell 78% | cannot tell, less than the round trip 15%
+  all 152 dates               true  5.5: arrived 29% (of these, more than the fuel explains 4%) | dearer but a check failed 4% | far places cheaper 0% | cannot tell 65% | cannot tell, less than the round trip 2%
+  all 152 dates               true  8.0: arrived 65% (of these, more than the fuel explains 7%) | dearer but a check failed 3% | far places cheaper 0% | cannot tell 32% | cannot tell, less than the round trip 0%
+  68 quiet since March 2017   true  0.0: arrived 7% (of these, more than the fuel explains 0%) | dearer but a check failed 3% | far places cheaper 1% | cannot tell 51% | cannot tell, less than the round trip 37%
+  68 quiet since March 2017   true  1.4: arrived 10% (of these, more than the fuel explains 0%) | dearer but a check failed 1% | far places cheaper 0% | cannot tell 69% | cannot tell, less than the round trip 19%
+  68 quiet since March 2017   true  1.9: arrived 12% (of these, more than the fuel explains 0%) | dearer but a check failed 1% | far places cheaper 0% | cannot tell 72% | cannot tell, less than the round trip 15%
+  68 quiet since March 2017   true  2.7: arrived 12% (of these, more than the fuel explains 1%) | dearer but a check failed 1% | far places cheaper 0% | cannot tell 76% | cannot tell, less than the round trip 10%
+  68 quiet since March 2017   true  5.5: arrived 44% (of these, more than the fuel explains 9%) | dearer but a check failed 3% | far places cheaper 0% | cannot tell 51% | cannot tell, less than the round trip 1%
+  68 quiet since March 2017   true  8.0: arrived 74% (of these, more than the fuel explains 13%) | dearer but a check failed 3% | far places cheaper 0% | cannot tell 24% | cannot tell, less than the round trip 0%
+false alarms when nothing was added: [('202205', np.float64(7.0), 'WE CANNOT TELL'), ('202206', np.float64(7.5), 'WE CANNOT TELL'), ('202402', np.float64(7.1), 'IT ARRIVED'), ('202403', np.float64(9.4), 'IT ARRIVED'), ('202404', np.float64(8.5), 'IT ARRIVED'), ('202405', np.float64(7.6), 'IT ARRIVED'), ('202505', np.float64(7.5), 'IT ARRIVED'), ('202506', np.float64(6.3), 'WE CANNOT TELL')]
+checks that stopped a true round-trip effect, number of dates: {'without salt': 0, 'without both sugars': 0, 'without rice': 0, 'without soybean oil': 0, 'salt by sea south of Bahia': 0, 'without each region': 0, 'dear foods quiet': 4, 'national moves removed': 2}
+separate dates, 7 months apart, alarms by starting month: [2, 1, 0, 0, 0, 2, 3] of 22
+
+The same limits as the frozen ones.
+exit 0
+$ python tools/war_to_plate.py series
+war-to-plate.json: the sources still give every number.
+exit 0
+
+=== 5. The page in three browsers
+chromium 161.0.8219.4
+  1280 light overflow 0 | date in view with the slider: true | first: 30 November to 6 December 2025, Food in the shop: Before the shock | +15: 15 to 21 March 2026. Ships through Hormuz: 2.1 a day. Oil pric | food: We cannot tell, not tested in these weeks | end: December 2025 to December 2026 | after play 4 | errors 0  | network 0
+  1280 dark overflow 0 | date in view with the slider: true | first: 30 November to 6 December 2025, Food in the shop: Before the shock | +15: 15 to 21 March 2026. Ships through Hormuz: 2.1 a day. Oil pric | food: We cannot tell, not tested in these weeks | end: December 2025 to December 2026 | after play 4 | errors 0  | network 0
+  768 light overflow 0 | date in view with the slider: true | first: 30 November to 6 December 2025, Food in the shop: Before the shock | +15: 15 to 21 March 2026. Ships through Hormuz: 2.1 a day. Oil pric | food: We cannot tell, not tested in these weeks | end: December 2025 to December 2026 | after play 4 | errors 0  | network 0
+  768 dark overflow 0 | date in view with the slider: true | first: 30 November to 6 December 2025, Food in the shop: Before the shock | +15: 15 to 21 March 2026. Ships through Hormuz: 2.1 a day. Oil pric | food: We cannot tell, not tested in these weeks | end: December 2025 to December 2026 | after play 3 | errors 0  | network 0
+  390 light overflow 0 | date in view with the slider: true | first: 30 November to 6 December 2025, Food in the shop: Before the shock | +15: 15 to 21 March 2026. Ships through Hormuz: 2.1 a day. Oil pric | food: We cannot tell, not tested in these weeks | end: December 2025 to December 2026 | after play 4 | errors 0  | network 0
+  390 dark overflow 0 | date in view with the slider: true | first: 30 November to 6 December 2025, Food in the shop: Before the shock | +15: 15 to 21 March 2026. Ships through Hormuz: 2.1 a day. Oil pric | food: We cannot tell, not tested in these weeks | end: December 2025 to December 2026 | after play 4 | errors 0  | network 0
+  320 light overflow 0 | date in view with the slider: true | first: 30 November to 6 December 2025, Food in the shop: Before the shock | +15: 15 to 21 March 2026. Ships through Hormuz: 2.1 a day. Oil pric | food: We cannot tell, not tested in these weeks | end: December 2025 to December 2026 | after play 3 | errors 0  | network 0
+  320 dark overflow 0 | date in view with the slider: true | first: 30 November to 6 December 2025, Food in the shop: Before the shock | +15: 15 to 21 March 2026. Ships through Hormuz: 2.1 a day. Oil pric | food: We cannot tell, not tested in these weeks | end: December 2025 to December 2026 | after play 3 | errors 0  | network 0
+webkit 27.2
+  1280 light overflow 0 | date in view with the slider: true | first: 30 November to 6 December 2025, Food in the shop: Before the shock | +15: 15 to 21 March 2026. Ships through Hormuz: 2.1 a day. Oil pric | food: We cannot tell, not tested in these weeks | end: December 2025 to December 2026 | after play 4 | errors 0  | network 0
+  1280 dark overflow 0 | date in view with the slider: true | first: 30 November to 6 December 2025, Food in the shop: Before the shock | +15: 15 to 21 March 2026. Ships through Hormuz: 2.1 a day. Oil pric | food: We cannot tell, not tested in these weeks | end: December 2025 to December 2026 | after play 4 | errors 0  | network 0
+  768 light overflow 0 | date in view with the slider: true | first: 30 November to 6 December 2025, Food in the shop: Before the shock | +15: 15 to 21 March 2026. Ships through Hormuz: 2.1 a day. Oil pric | food: We cannot tell, not tested in these weeks | end: December 2025 to December 2026 | after play 4 | errors 0  | network 0
+  768 dark overflow 0 | date in view with the slider: true | first: 30 November to 6 December 2025, Food in the shop: Before the shock | +15: 15 to 21 March 2026. Ships through Hormuz: 2.1 a day. Oil pric | food: We cannot tell, not tested in these weeks | end: December 2025 to December 2026 | after play 4 | errors 0  | network 0
+  390 light overflow 0 | date in view with the slider: true | first: 30 November to 6 December 2025, Food in the shop: Before the shock | +15: 15 to 21 March 2026. Ships through Hormuz: 2.1 a day. Oil pric | food: We cannot tell, not tested in these weeks | end: December 2025 to December 2026 | after play 4 | errors 0  | network 0
+  390 dark overflow 0 | date in view with the slider: true | first: 30 November to 6 December 2025, Food in the shop: Before the shock | +15: 15 to 21 March 2026. Ships through Hormuz: 2.1 a day. Oil pric | food: We cannot tell, not tested in these weeks | end: December 2025 to December 2026 | after play 4 | errors 0  | network 0
+  320 light overflow 0 | date in view with the slider: true | first: 30 November to 6 December 2025, Food in the shop: Before the shock | +15: 15 to 21 March 2026. Ships through Hormuz: 2.1 a day. Oil pric | food: We cannot tell, not tested in these weeks | end: December 2025 to December 2026 | after play 4 | errors 0  | network 0
+  320 dark overflow 0 | date in view with the slider: true | first: 30 November to 6 December 2025, Food in the shop: Before the shock | +15: 15 to 21 March 2026. Ships through Hormuz: 2.1 a day. Oil pric | food: We cannot tell, not tested in these weeks | end: December 2025 to December 2026 | after play 4 | errors 0  | network 0
+firefox 162.0.1
+  1280 light overflow 0 | date in view with the slider: true | first: 30 November to 6 December 2025, Food in the shop: Before the shock | +15: 15 to 21 March 2026. Ships through Hormuz: 2.1 a day. Oil pric | food: We cannot tell, not tested in these weeks | end: December 2025 to December 2026 | after play 4 | errors 0  | network 0
+  1280 dark overflow 0 | date in view with the slider: true | first: 30 November to 6 December 2025, Food in the shop: Before the shock | +15: 15 to 21 March 2026. Ships through Hormuz: 2.1 a day. Oil pric | food: We cannot tell, not tested in these weeks | end: December 2025 to December 2026 | after play 4 | errors 0  | network 0
+  768 light overflow 0 | date in view with the slider: true | first: 30 November to 6 December 2025, Food in the shop: Before the shock | +15: 15 to 21 March 2026. Ships through Hormuz: 2.1 a day. Oil pric | food: We cannot tell, not tested in these weeks | end: December 2025 to December 2026 | after play 4 | errors 0  | network 0
+  768 dark overflow 0 | date in view with the slider: true | first: 30 November to 6 December 2025, Food in the shop: Before the shock | +15: 15 to 21 March 2026. Ships through Hormuz: 2.1 a day. Oil pric | food: We cannot tell, not tested in these weeks | end: December 2025 to December 2026 | after play 4 | errors 0  | network 0
+  390 light overflow 0 | date in view with the slider: true | first: 30 November to 6 December 2025, Food in the shop: Before the shock | +15: 15 to 21 March 2026. Ships through Hormuz: 2.1 a day. Oil pric | food: We cannot tell, not tested in these weeks | end: December 2025 to December 2026 | after play 4 | errors 0  | network 0
+  390 dark overflow 0 | date in view with the slider: true | first: 30 November to 6 December 2025, Food in the shop: Before the shock | +15: 15 to 21 March 2026. Ships through Hormuz: 2.1 a day. Oil pric | food: We cannot tell, not tested in these weeks | end: December 2025 to December 2026 | after play 4 | errors 0  | network 0
+  320 light overflow 0 | date in view with the slider: true | first: 30 November to 6 December 2025, Food in the shop: Before the shock | +15: 15 to 21 March 2026. Ships through Hormuz: 2.1 a day. Oil pric | food: We cannot tell, not tested in these weeks | end: December 2025 to December 2026 | after play 4 | errors 0  | network 0
+  320 dark overflow 0 | date in view with the slider: true | first: 30 November to 6 December 2025, Food in the shop: Before the shock | +15: 15 to 21 March 2026. Ships through Hormuz: 2.1 a day. Oil pric | food: We cannot tell, not tested in these weeks | end: December 2025 to December 2026 | after play 4 | errors 0  | network 0
+
+=== 6. Broken on purpose, one change at a time, then the new tests
+one letter of the quoted plan: caught by 1 (test_the_plan_is_the_one_frozen_before_the_run)
+a line of the plan without its quote mark: caught by 1 (test_the_plan_is_the_one_frozen_before_the_run)
+one number of the frozen test: caught by 1 (test_every_file_named_in_the_plan_is_here_unchanged)
+the official answer: caught by 1 (test_the_official_output_is_unchanged_and_says_we_cannot_tell)
+the upper limit in the data: caught by 5 (test_the_boxes_are_the_ranges_of_the_official_run, test_the_food_lane_has_boxes_and_no_line, test_the_food_lane_says_what_was_tested_in_each_week)
+the normal range of the ships: caught by 2 (test_each_lane_shows_its_normal_range, test_every_width_shows_the_scale_of_each_lane)
+one diesel week in the data: caught by 4 (test_it_is_a_still_picture_with_all_the_numbers_without_scripts, test_the_keyboard_walks_the_shock_from_lane_to_lane, test_the_series_match_the_chain_in_the_frozen_plan)
+a number typed into the page: caught by 2 (test_the_committed_page_is_the_one_its_numbers_make, test_the_limit_always_comes_with_its_unit_and_the_warning)
+a font from the network: caught by 2 (test_it_opens_on_the_whole_year_and_loads_nothing_else, test_the_page_asks_the_network_for_nothing)
+a script call to the network: caught by 2 (test_it_opens_on_the_whole_year_and_loads_nothing_else, test_the_page_asks_the_network_for_nothing)
+"the war never reached the plate" in the study: caught by 1 (test_the_forbidden_sentences_do_not_appear)
+the centre alone in the README: caught by 1 (test_the_forbidden_sentences_do_not_appear)
+the slider hidden from the keyboard: caught by 1 (test_the_keyboard_walks_the_shock_from_lane_to_lane)
+a price file added: caught by 1 (test_no_price_file_came_along)
+"if" taken out of a label: caught by 1 (test_the_food_lane_has_boxes_and_no_line)
+the fuel band in blue again: caught by 1 (test_blue_only_marks_a_value_outside_its_normal_range)
+the date not fixed on phones: caught by 1 (test_a_phone_keeps_the_date_on_screen_while_the_slider_moves)
+no scale on phones: caught by 1 (test_every_width_shows_the_scale_of_each_lane)
+softer words for a second test: caught by 1 (test_the_second_tests_use_the_words_of_the_plan)
+one of the odds: caught by 1 (test_the_odds_are_the_two_columns_of_the_plan)
+a finding made after the result moved to the limits: caught by 1 (test_what_was_seen_after_the_result_stays_in_its_section)
